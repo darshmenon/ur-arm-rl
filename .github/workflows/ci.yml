@@ -13,4 +13,4 @@ jobs:
       - run: pip install pytest numpy scipy mujoco gymnasium
       - run: python -m pytest -q tests
         env:
-          MUJOCO_GL: egl
+          MUJOCO_GL: disable
