@@ -38,3 +38,14 @@ def test_spiral_search_recovers_4mm(env, angle):
     import numpy as np
     r = env.run(k_lin=800.0, lateral_offset=(0.004 * np.cos(angle), 0.004 * np.sin(angle)), t_end=20.0, search=True)
     assert r["inserted"]
+
+
+def test_run_logs_joint_trace(env):
+    r = env.run(k_lin=800.0, t_end=1.0)
+    assert r["q"].shape == (len(r["t"]), 6)
+    assert r["q"].min() == r["q"].min() and not (r["q"] != r["q"]).any()
+
+
+def test_missing_model_gives_clear_error(tmp_path):
+    with pytest.raises(FileNotFoundError, match="MUJOCO_MENAGERIE_PATH"):
+        envs.build_model(arm_xml=str(tmp_path / "nope.xml"))

@@ -52,9 +52,13 @@ python3 scripts/peg_in_hole/run_success_sweep.py     # success rate over offset 
 python3 -m pytest tests                              # env builds, inserts, jams at 4 mm, search recovers it
 ```
 
-At K = 800 N/m (4 offset directions each): plain descent inserts up to 0.5 mm offset only; spiral search inserts 100% at 0 to 0.5 mm, 1.5 mm and 3 to 4 mm (75% at 1 mm and 2 mm) and 50% at 5 mm. Spiral search is tuned for K of about 500 to 800 and fails at K = 1200 (the 4 N press leaves too little lateral force to slide the peg). Full table: `results/peg_in_hole_success_sweep.md`.
+At K = 800 N/m (4 offset directions each): plain descent inserts up to 0.5 mm offset only; spiral search inserts 100% at 0 to 0.5 mm, 1.5 mm and 3 to 4 mm (75% at 1 mm and 2 mm) and 50% at 5 mm. Spiral search is tuned for K of about 500 to 800 and fails at K = 1200 (the 4 N press leaves too little lateral force to slide the peg). Full table: `results/peg_in_hole_success_sweep.md`. Each cell is only 4 trials (one per direction), so differences of one trial (25 points) are within noise; treat the table as indicative, not a measured success probability.
 
 ![success rate](results/peg_in_hole_success_sweep.png)
+
+With 20 offset directions per point (K = 800 N/m, `scripts/peg_in_hole/run_success_ci.py`, Wilson 95% intervals): plain descent inserts 0/20 at every offset from 1 to 5 mm; spiral search inserts 19/20 at 1 mm, 18/20 at 2 mm, 20/20 at 3 mm and 7/20 (35%, CI 18-57%) at 5 mm.
+
+![success with CI](results/peg_in_hole_success_ci.png)
 
 ## Features
 

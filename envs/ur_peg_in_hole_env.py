@@ -18,6 +18,9 @@ HOLE_POS = np.array([0.45, 0.25, 0.20])   # top-face centre of the fixture
 
 
 def build_model(arm_xml=_UR5E_XML, hole_pos=HOLE_POS):
+    if not os.path.exists(arm_xml):
+        raise FileNotFoundError(
+            f"UR5e model not found at {arm_xml}; clone mujoco_menagerie and set MUJOCO_MENAGERIE_PATH")
     spec = mujoco.MjSpec.from_file(arm_xml)
     for act in list(spec.actuators):            # torque-controlled via qfrc_applied
         spec.delete(act)
@@ -170,7 +173,7 @@ class PegInHole:
         z_floor = self.hole_pos[2] - HOLE_DEPTH + 0.002          # target slightly below floor contact
         d_lin = 2 * np.sqrt(k_lin * 1.0); d_rot = 2 * np.sqrt(k_rot * 0.01)
 
-        log = {k: [] for k in ("t", "tip", "wall", "axial", "total", "fz_cmd", "k", "mode")}
+        log = {k: [] for k in ("t", "tip", "wall", "axial", "total", "fz_cmd", "k", "mode", "q")}
         mode, t_s, z_c, xy_hold, z_i, t_i = 0, 0.0, 0.0, goal_xy.copy(), 0.0, 0.0   # 0 descend 1 search 2 insert
         wall = axial = 0.0
         steps = int(t_end / self.m.opt.timestep)
@@ -206,7 +209,7 @@ class PegInHole:
             mujoco.mj_step(self.m, self.d)
             if s % 5 == 0:
                 w, a, tot = self.contact_forces()
-                for k, val in zip(log, (t, self.tip(), w, a, tot, k_lin * (x_des[2] - self.tip()[2]), k_lin, mode)):
+                for k, val in zip(log, (t, self.tip(), w, a, tot, k_lin * (x_des[2] - self.tip()[2]), k_lin, mode, self.d.qpos[:6].copy())):
                     log[k].append(val)
         out = {k: np.array(v) for k, v in log.items()}
         out["depth"] = self.hole_pos[2] - out["tip"][:, 2]
