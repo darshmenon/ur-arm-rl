@@ -206,7 +206,7 @@ Run the node directly:
 
 ```bash
 ros2 run mujoco_ur_rl_ros2 ur_policy_node --ros-args \
-  -p model_path:=/home/asimov/mujoco-ur-arm-rl/models/best_model.zip \
+  -p model_path:=<path-to-repo>/models/best_model.zip \
   -p target_x:=0.4 -p target_y:=0.0 -p target_z:=0.4
 ```
 
@@ -214,7 +214,7 @@ Or launch it:
 
 ```bash
 ros2 launch mujoco_ur_rl_ros2 ur_policy.launch.py \
-  model_path:=/home/asimov/mujoco-ur-arm-rl/models/best_model.zip
+  model_path:=<path-to-repo>/models/best_model.zip
 ```
 
 Run the shared-arm policy node directly:
