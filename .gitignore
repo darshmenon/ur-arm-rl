@@ -29,3 +29,4 @@ models/shared_arm/shared_arm_8arm_all_samples_resume_20260410_1501/*
 
 *.pt
 *.pth
+.vscode/

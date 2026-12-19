@@ -4,6 +4,21 @@ Reinforcement learning training environment for the Universal Robots UR5e arm us
 
 ![Simulation Preview](assets/sim_preview.png)
 
+**Contents**
+- [Overview](#overview)
+- [Environments](#environments)
+- [Multi-Arm Training](#multi-arm-training)
+- [UR3 Pick-and-Place (MuJoCo)](#ur3-pick-and-place-mujoco)
+- [Peg-in-Hole with Impedance Control (UR5e)](#peg-in-hole-with-impedance-control-ur5e)
+- [Features](#features)
+- [Setup](#setup)
+- [Project Layout](#project-layout)
+- [Train](#train)
+- [Monitor Progress](#monitor-progress)
+- [ROS2 Package](#ros2-package)
+- [Visualize](#visualize)
+- [Limits](#limits)
+
 ## Overview
 
 - **Robot**: UR5e + Robotiq 2F-85 gripper
@@ -39,7 +54,7 @@ python3 scripts/train/train_dual_arm_live.py --arms 8 --n-envs 2
 
 ![UR3 pick and place](assets/ur3_pick_place_mujoco.gif)
 
-DAgger policy from [UR3_ROS2_PICK_AND_PLACE](https://github.com/darshmenon/UR3_ROS2_PICK_AND_PLACE) (`ur_rl_training/scripts/render_policy.py`), rendered headless in MuJoCo.
+DAgger policy from [UR3_ROS2_PICK_AND_PLACE](https://github.com/darshmenon/UR3_ROS2_PICK_AND_PLACE) (`ur_rl_training/scripts/render_policy.py`), rendered off-screen in MuJoCo.
 
 ## Peg-in-Hole with Impedance Control (UR5e)
 
@@ -128,7 +143,7 @@ python3 scripts/train/train.py
 # Single arm pick-and-place
 python3 scripts/train/train_pick_place.py
 
-# Multi-arm, headless
+# Multi-arm, no window
 python3 scripts/train/train_dual_arm_live.py --arms 4 --n-envs 4
 
 # Larger symmetric layout
@@ -266,3 +281,10 @@ ROS2 files in this repo:
 ```bash
 python3 scripts/train/train_dual_arm_live.py --arms 4 --n-envs 1 --viewer
 ```
+
+## Limits
+
+- **Simulation only.** Everything here runs in MuJoCo or Gazebo; nothing has been run on a real arm.
+- **Peg-in-hole spiral search is tuned for a narrow stiffness range.** It works for K of about 500 to 800 N/m and fails at K = 1200 N/m, because the 4 N press leaves too little lateral force to slide the peg.
+- **The first success table is indicative only.** Each cell is 4 trials (one per direction), so a difference of one trial (25 points) is within noise. The 20-direction table with Wilson intervals is the one to quote: at K = 800 N/m the spiral search inserts 7 of 20 (35%) at 5 mm.
+- **Open questions.** Why the spiral search drops at 5 mm has not been found (see `TODO_ideas.md`). Residual RL on the impedance controller and learned variable gains are not tried.
