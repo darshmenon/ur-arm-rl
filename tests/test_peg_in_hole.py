@@ -40,6 +40,11 @@ def test_spiral_search_recovers_4mm(env, angle):
     assert r["inserted"]
 
 
+def test_spiral_search_inserts_3mm(env):
+    r = env.run(k_lin=800.0, lateral_offset=(0.003, 0.0), t_end=18.0, search=True)
+    assert r["inserted"]
+
+
 def test_run_logs_joint_trace(env):
     r = env.run(k_lin=800.0, t_end=1.0)
     assert r["q"].shape == (len(r["t"]), 6)
@@ -49,3 +54,11 @@ def test_run_logs_joint_trace(env):
 def test_missing_model_gives_clear_error(tmp_path):
     with pytest.raises(FileNotFoundError, match="MUJOCO_MENAGERIE_PATH"):
         envs.build_model(arm_xml=str(tmp_path / "nope.xml"))
+
+
+def test_seed_repeats_and_differs(env):
+    a = env.run(k_lin=800.0, lateral_offset=(0.0004, 0.0), t_end=2.0, seed=1)
+    b = env.run(k_lin=800.0, lateral_offset=(0.0004, 0.0), t_end=2.0, seed=1)
+    c = env.run(k_lin=800.0, lateral_offset=(0.0004, 0.0), t_end=2.0, seed=2)
+    assert (a["q"] == b["q"]).all()
+    assert not (a["q"] == c["q"]).all()

@@ -27,7 +27,7 @@ rows = []
 for off in OFFSETS_MM:
     for search in (False, True):
         ok = sum(env.run(k_lin=K, lateral_offset=(off * 1e-3 * np.cos(a), off * 1e-3 * np.sin(a)),
-                         t_end=18.0, search=search, r_max=0.006)["inserted"] for a in ANGLES)
+                         t_end=18.0, search=search)["inserted"] for a in ANGLES)
         lo, hi = wilson(ok, len(ANGLES))
         rows.append(("spiral" if search else "plain", off, len(ANGLES), ok, ok / len(ANGLES), lo, hi))
         print(rows[-1], flush=True)

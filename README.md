@@ -58,20 +58,22 @@ DAgger policy from [UR3_ROS2_PICK_AND_PLACE](https://github.com/darshmenon/UR3_R
 
 ## Peg-in-Hole with Impedance Control (UR5e)
 
-Cartesian impedance control (`tau = J^T [K (x_des - x) - D v] + g(q)`) inserts a 20 mm peg into a square hole with 0.5 mm clearance per side. A force-triggered spiral search (press 4 N, 0.8 mm/rev, up to 6 mm) recovers a misaligned peg.
+Cartesian impedance control (`tau = J^T [K (x_des - x) - D v] + g(q)`) inserts a 20 mm peg into a square hole with 0.5 mm clearance per side. A force-triggered spiral search (press 4 N, 0.8 mm/rev, up to 7 mm) recovers a misaligned peg.
 
 ```bash
 python3 scripts/peg_in_hole/run_impedance_sweep.py   # contact force vs stiffness, split by surface
 python3 scripts/peg_in_hole/run_spiral_search.py     # plain descent vs spiral search
-python3 scripts/peg_in_hole/run_success_sweep.py     # success rate over offset x stiffness (~40 s)
+python3 scripts/peg_in_hole/run_success_sweep.py     # success rate over offset x stiffness (about 1100 trials; WORKERS=3 limits memory)
+python3 scripts/peg_in_hole/run_radius_sweep.py      # spiral success vs maximum radius
+python3 scripts/peg_in_hole/run_contact_random.py    # random friction and contact stiffness
 python3 -m pytest tests                              # env builds, inserts, jams at 4 mm, search recovers it
 ```
 
-At K = 800 N/m (4 offset directions each): plain descent inserts up to 0.5 mm offset only; spiral search inserts 100% at 0 to 0.5 mm, 1.5 mm and 3 to 4 mm (75% at 1 mm and 2 mm) and 50% at 5 mm. Spiral search is tuned for K of about 500 to 800 and fails at K = 1200 (the 4 N press leaves too little lateral force to slide the peg). Full table: `results/peg_in_hole_success_sweep.md`. Each cell is only 4 trials (one per direction), so differences of one trial (25 points) are within noise; treat the table as indicative, not a measured success probability.
+At K = 800 N/m (20 offset directions each): plain descent inserts up to 0.5 mm offset only; spiral search inserts 100% at 0 to 0.5 mm and at 3 to 5 mm, 95% at 1 mm, 85% at 1.5 mm and 90% at 2 mm. At K = 500 it falls to 55% at 4 mm and 10% at 5 mm, at K = 300 it is already 45% at 2 mm, and at K = 1200 it fails from 1 mm up. Full table: `results/peg_in_hole_success_sweep.md`.
 
 ![success rate](results/peg_in_hole_success_sweep.png)
 
-With 20 offset directions per point (K = 800 N/m, `scripts/peg_in_hole/run_success_ci.py`, Wilson 95% intervals): plain descent inserts 0/20 at every offset from 1 to 5 mm; spiral search inserts 19/20 at 1 mm, 18/20 at 2 mm, 20/20 at 3 mm and 7/20 (35%, CI 18-57%) at 5 mm.
+The same 20-direction check at K = 800 N/m with Wilson 95% intervals (`scripts/peg_in_hole/run_success_ci.py`): plain descent inserts 0/20 at every offset from 1 to 5 mm; spiral search inserts 19/20 at 1 mm, 18/20 at 2 mm, 20/20 at 3 mm and 20/20 at 5 mm (CI 84-100%). With friction drawn from 0.3 to 0.8 and contact time constant scaled by 0.5 to 2, spiral search inserts 18/20 at 2 mm and 20/20 at 3 mm (`run_contact_random.py`).
 
 ![success with CI](results/peg_in_hole_success_ci.png)
 
@@ -285,6 +287,6 @@ python3 scripts/train/train_dual_arm_live.py --arms 4 --n-envs 1 --viewer
 ## Limits
 
 - **Simulation only.** Everything here runs in MuJoCo or Gazebo; nothing has been run on a real arm.
-- **Peg-in-hole spiral search is tuned for a narrow stiffness range.** It works for K of about 500 to 800 N/m and fails at K = 1200 N/m, because the 4 N press leaves too little lateral force to slide the peg.
-- **The first success table is indicative only.** Each cell is 4 trials (one per direction), so a difference of one trial (25 points) is within noise. The 20-direction table with Wilson intervals is the one to quote: at K = 800 N/m the spiral search inserts 7 of 20 (35%) at 5 mm.
-- **Open questions.** Why the spiral search drops at 5 mm has not been found (see `TODO_ideas.md`). Residual RL on the impedance controller and learned variable gains are not tried.
+- **Peg-in-hole spiral search is tuned for a narrow stiffness range.** It works best at K = 800 N/m. Softer arms lose the larger offsets, and at K = 1200 N/m it fails, because the 4 N press leaves too little lateral force to slide the peg.
+- **The 7 mm spiral radius was chosen on the 5 mm case.** With the earlier 6 mm radius it inserted 7 of 20 there, because friction makes the tip trail the command (median about 5.45 mm in failed trials). Offsets beyond 5 mm are not measured.
+- **Not tried.** Residual RL on the impedance controller and learned variable gains.

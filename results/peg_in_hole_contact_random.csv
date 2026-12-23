@@ -1,0 +1,5 @@
+method,offset_mm,trials,inserted,rate
+plain,2.0,20,0,0.0
+spiral,2.0,20,18,0.9
+plain,3.0,20,0,0.0
+spiral,3.0,20,20,1.0

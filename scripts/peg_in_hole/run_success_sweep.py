@@ -1,6 +1,6 @@
 """Success-rate sweep: lateral offset x Cartesian stiffness, plain descent vs force-triggered spiral search.
 
-Writes results/peg_in_hole_success_sweep.{csv,md,png}. UR5e, MuJoCo, ~1 s per trial.
+Writes results/peg_in_hole_success_sweep.{csv,md,png}. UR5e, MuJoCo, ~1100 trials; set WORKERS to limit memory use.
 """
 import csv
 import os
@@ -19,7 +19,7 @@ from envs.ur_peg_in_hole_env import PegInHole
 
 OFFSETS_MM = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
 STIFFNESS = [300.0, 500.0, 800.0, 1200.0]
-ANGLES_DEG = [0, 90, 180, 270]           # offset direction, so one lucky axis does not decide the result
+ANGLES_DEG = list(range(0, 360, 18))      # 20 offset directions, so one lucky axis does not decide the result
 _env = None
 
 
@@ -37,7 +37,7 @@ def trial(a):
 def main():
     jobs = [(o, k, a, s) for s in (False, True) for k in STIFFNESS for o in OFFSETS_MM
             for a in (ANGLES_DEG if o > 0 else [0])]
-    with Pool(min(12, os.cpu_count() or 1)) as p:
+    with Pool(int(os.environ.get("WORKERS", min(12, os.cpu_count() or 1)))) as p:
         res = p.map(trial, jobs)
     rows, rate, peak = [], {}, {}
     for s in (False, True):

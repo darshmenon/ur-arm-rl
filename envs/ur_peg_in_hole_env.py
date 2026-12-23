@@ -155,15 +155,19 @@ class PegInHole:
     # ---- one insertion trial ---------------------------------------------
     def run(self, k_lin=500.0, k_rot=30.0, lateral_offset=(0.0, 0.0), speed=0.01,
             t_end=7.0, z_hover=0.03, search=False, f_press=4.0, pitch=0.0008,
-            spiral_hz=1.0, r_max=0.006):
+            spiral_hz=1.0, r_max=0.007, seed=None, start_jitter=0.0003, tip_noise=0.00005):
         """search=True: when the peg lands on the top face (axial force) press with f_press and
         spiral the commanded xy outward (Archimedean) until the peg drops into the hole.
 
-        Defaults (pitch 0.8 mm/rev, r_max 6 mm, press 4 N) come from a sweep at a 4 mm offset: r_max must exceed the
-        offset, a pitch of 0.4 mm/rev or less is too slow to reach it in time, and a press above about 6 N pins the
+        Defaults (pitch 0.8 mm/rev, r_max 7 mm, press 4 N): r_max must exceed the
+        offset by a margin, because friction makes the tip trail the command (6 mm gave 7/20 at 5 mm). A pitch of 0.4 mm/rev or less is too slow to reach it in time, and a press above about 6 N pins the
         peg to the top face by friction (mu 0.5), so the spring can no longer slide it."""
+        # seed=None keeps the run deterministic; an int seed jitters the commanded xy start (start_jitter, m, sigma)
+        # and adds Gaussian noise (tip_noise, m, sigma) to the tip position the controller sees.
+        rng = None if seed is None else np.random.default_rng(seed)
+        jitter = np.zeros(2) if rng is None else rng.normal(0.0, start_jitter, 2)
         mujoco.mj_resetData(self.m, self.d)
-        goal_xy = self.hole_pos[:2] + np.array(lateral_offset)   # commanded xy (misaligned if offset != 0)
+        goal_xy = self.hole_pos[:2] + np.array(lateral_offset) + jitter   # commanded xy (misaligned if offset != 0)
         start = np.array([goal_xy[0], goal_xy[1], self.hole_pos[2] + z_hover + PEG_LEN])
         # tip position: site is the peg tip, so target tip height = hole top + hover
         start[2] = self.hole_pos[2] + z_hover
@@ -200,7 +204,8 @@ class PegInHole:
             x_des = np.array([xy_cmd[0], xy_cmd[1], z_cmd])
             J = self._jac()
             v = J @ self.d.qvel[:6]
-            wrench = np.concatenate([k_lin * (x_des - self.tip()) - d_lin * v[:3],
+            tip_seen = self.tip() if rng is None else self.tip() + rng.normal(0.0, tip_noise, 3)
+            wrench = np.concatenate([k_lin * (x_des - tip_seen) - d_lin * v[:3],
                                      k_rot * self._rot_err() - d_rot * v[3:]])
             # gravity comp + cancel the model's viscous joint damping (feedforward), then add our own
             tau = J.T @ wrench + self.d.qfrc_bias[:6] \

@@ -1,13 +1,13 @@
 # UR5e peg-in-hole success rate (MuJoCo)
 
-Insertion success over 4 offset directions per cell (1 trial at 0 mm), 0.5 mm clearance per side. Rows: Cartesian stiffness K (N/m); columns: lateral offset (mm).
+Insertion success over 20 offset directions per cell (1 trial at 0 mm), 0.5 mm clearance per side. Rows: Cartesian stiffness K (N/m); columns: lateral offset (mm).
 
 ## Plain impedance descent
 
 | K (N/m) | 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|---|---|
-| 300 | 100% | 50% | 0% | 0% | 0% | 0% | 0% | 0% |
-| 500 | 100% | 75% | 0% | 0% | 0% | 0% | 0% | 0% |
+| 300 | 100% | 80% | 0% | 0% | 0% | 0% | 0% | 0% |
+| 500 | 100% | 95% | 0% | 0% | 0% | 0% | 0% | 0% |
 | 800 | 100% | 100% | 0% | 0% | 0% | 0% | 0% | 0% |
 | 1200 | 100% | 100% | 0% | 0% | 0% | 0% | 0% | 0% |
 
@@ -15,7 +15,7 @@ Insertion success over 4 offset directions per cell (1 trial at 0 mm), 0.5 mm cl
 
 | K (N/m) | 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|---|---|
-| 300 | 100% | 100% | 75% | 25% | 25% | 25% | 0% | 0% |
-| 500 | 100% | 100% | 75% | 75% | 100% | 75% | 25% | 50% |
-| 800 | 100% | 100% | 75% | 100% | 75% | 100% | 100% | 50% |
-| 1200 | 100% | 50% | 0% | 0% | 0% | 0% | 0% | 0% |
+| 300 | 100% | 100% | 100% | 85% | 45% | 20% | 5% | 0% |
+| 500 | 100% | 100% | 95% | 95% | 100% | 100% | 55% | 10% |
+| 800 | 100% | 100% | 95% | 85% | 90% | 100% | 100% | 100% |
+| 1200 | 100% | 90% | 0% | 0% | 5% | 0% | 0% | 0% |

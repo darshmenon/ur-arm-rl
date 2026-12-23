@@ -12,7 +12,7 @@ env = PegInHole()
 cases = [(0.0015, False), (0.0015, True), (0.0025, True), (0.004, True)]
 fig, ax = plt.subplots(4, 1, figsize=(9, 11), sharex=True)
 for off, se in cases:
-    r = env.run(k_lin=800.0, lateral_offset=(off, 0.0), t_end=18.0, search=se, r_max=0.006)
+    r = env.run(k_lin=800.0, lateral_offset=(off, 0.0), t_end=18.0, search=se)
     lab = f"offset={off*1e3:.1f} mm, {'spiral search' if se else 'plain descent'}"
     print(f"{lab}: inserted={r['inserted']} peak axial={r['axial'].max():.1f} N peak wall={r['wall'].max():.1f} N")
     for a, key, sc in zip(ax, ("depth", "axial", "wall", "total"), (1e3, 1, 1, 1)):
